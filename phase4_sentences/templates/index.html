@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASL Practice Platform</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --subcard: #f1f5f9;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+    }
+    .header {
+      max-width: 1200px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .brand span { color: var(--muted); font-weight: 400; font-size: 0.95rem; margin-left: 8px; }
+
+    .level-tabs {
+      max-width: 1200px;
+      margin: 0 auto 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { border-color: #cbd5e1; color: var(--text); }
+    .tab-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--text);
+    }
+    .tab-num { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); font-weight: 600; }
+    .tab-title { font-size: 0.98rem; font-weight: 600; margin-top: 2px; }
+    .tab-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .workspace {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    img.feed {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #e1e7ef;
+      display: block;
+    }
+    .cam-overlay {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-pill {
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-pill.paused {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .bar-bg { height: 6px; background: #d2d8e0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.15s; }
+
+    /* Practice Panel */
+    .target-banner {
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .target-banner.matched {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .target-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .target-tag { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    .target-banner.matched .target-tag { color: var(--success); }
+    .target-word { font-size: 1.9rem; font-weight: 800; color: var(--text); line-height: 1; }
+
+    .visual-stage {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .ref-media-box {
+      width: 170px;
+      height: 170px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .ref-media-box img, .ref-media-box canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .slowmo-btn {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .guide-title { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .guide-text { font-size: 0.88rem; line-height: 1.45; color: var(--text); }
+
+    .btn-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    button.action-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--subcard); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+    .btn-warn:hover { background: #fef3c7; }
+    .btn-speak { background: var(--success); color: #fff; font-size: 0.95rem; padding: 11px; width: 100%; margin-bottom: 10px; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.current { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    .chip.done { border-color: var(--success); color: var(--success); background: var(--success-bg); }
+
+    /* Level 4 */
+    .sub-modes { display: flex; gap: 8px; margin-bottom: 14px; }
+    .sub-btn {
+      flex: 1;
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .sub-btn.active { background: #eff6ff; color: var(--primary); border-color: var(--primary); }
+    .sentence-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sentence-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--card);
+    }
+    .sentence-input:focus { outline: none; border-color: var(--primary); }
+    .word-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .word-token {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .word-token.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+    .word-token.done {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .spell-letters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .spell-pill {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--subcard);
+    }
+    .spell-pill.active { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    .spell-pill.done { border-color: var(--success); color: var(--success); background: var(--success-bg); }
+
+    .sentence-box {
+      min-height: 105px;
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    @media (max-width: 920px) {
+      .level-tabs { grid-template-columns: repeat(2, 1fr); }
+      .workspace { grid-template-columns: 1fr; }
+      .visual-stage { grid-template-columns: 1fr; }
+      .ref-media-box { margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">ASL Practice Platform <span>Step-by-Step Sign Learning</span></div>
+    <div style="font-size: 0.85rem; color: var(--muted);" id="mastery-summary">Mastered: 0 / 53 signs</div>
+  </div>
+
+  <div class="level-tabs">
+    <button class="tab-btn active" id="tab-1" onclick="selectLevel(1)">
+      <div class="tab-num">Level 1</div>
+      <div class="tab-title">Alphabets & Numbers</div>
+      <div class="tab-sub">A-Z & 0-9 handshapes</div>
+    </button>
+    <button class="tab-btn" id="tab-2" onclick="selectLevel(2)">
+      <div class="tab-num">Level 2</div>
+      <div class="tab-title">Basic Words</div>
+      <div class="tab-sub">11 everyday words</div>
+    </button>
+    <button class="tab-btn" id="tab-3" onclick="selectLevel(3)">
+      <div class="tab-num">Level 3</div>
+      <div class="tab-title">Greetings</div>
+      <div class="tab-sub">6 common greetings</div>
+    </button>
+    <button class="tab-btn" id="tab-4" onclick="selectLevel(4)">
+      <div class="tab-num">Level 4</div>
+      <div class="tab-title">Sentence Formation</div>
+      <div class="tab-sub">Guided & free-form sentences</div>
+    </button>
+  </div>
+
+  <div class="workspace">
+    <!-- Left: Live Webcam Feed -->
+    <div class="card">
+      <img class="feed" id="cam-feed" src="/frame.jpg" alt="Live Camera Feed" />
+      <script>
+        (function() {
+          const img = document.getElementById("cam-feed");
+          function nextFrame() {
+            setTimeout(() => { img.src = "/frame.jpg?t=" + Date.now(); }, 35);
+          }
+          img.onload = nextFrame;
+          img.onerror = () => setTimeout(nextFrame, 200);
+        })();
+      </script>
+      <div class="cam-overlay">
+        <div class="stat-pill" id="pred-pill">
+          <div class="stat-label">Detected Sign</div>
+          <div class="stat-val" id="live-pred">Show hand sign...</div>
+          <div style="font-size: 0.8rem; color: var(--muted);" id="live-conf">Confidence: 0%</div>
+        </div>
+        <div class="stat-pill" id="buf-pill">
+          <div class="stat-label">Detection & Buffer</div>
+          <div class="stat-val" id="buf-text">Ready</div>
+          <div class="bar-bg"><div class="bar-fill" id="buf-bar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Levels 1-3 Practice Panel -->
+    <div class="card" id="practice-panel">
+      <div class="target-banner" id="target-banner">
+        <div class="target-header">
+          <span class="target-tag" id="target-status">LEVEL 1 • SIGN 1 OF 36</span>
+          <span class="target-word" id="target-word">A</span>
+        </div>
+
+        <div class="visual-stage">
+          <div class="ref-media-box">
+            <img id="ref-img" src="/static/alpha_refs/A.jpg" alt="Reference Sign" />
+            <canvas id="ref-canvas" width="220" height="220" style="display: none;"></canvas>
+            <button class="slowmo-btn" id="slowmo-btn" style="display: none;" onclick="toggleSpeed()">1.0x</button>
+          </div>
+          <div>
+            <div class="guide-title" id="visual-badge">Reference Photo</div>
+            <div class="guide-text" id="guide-text"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="action-btn btn-secondary" onclick="prevItem()">← Previous</button>
+        <button class="action-btn btn-warn" onclick="repracticeCurrent()">↻ Re-practice</button>
+        <button class="action-btn btn-primary" onclick="nextItem()">Next Sign →</button>
+      </div>
+
+      <div class="progress-header">
+        <span>Click any sign to practice:</span>
+        <span id="level-progress">0 / 36 Completed</span>
+      </div>
+      <div class="chip-grid" id="chip-grid"></div>
+    </div>
+
+    <!-- Right: Level 4 Sentence Formation Panel -->
+    <div class="card" id="sentence-panel" style="display: none;">
+      <div class="sub-modes">
+        <button class="sub-btn active" id="l4-tab-guided" onclick="switchL4Mode('guided')">Guided Sentence (Word-by-Word)</button>
+        <button class="sub-btn" id="l4-tab-free" onclick="switchL4Mode('free')">Free-Form Builder</button>
+      </div>
+
+      <!-- Mode A: Guided Word-by-Word Sentence Practice -->
+      <div id="l4-guided-view">
+        <div class="sentence-input-row">
+          <input type="text" class="sentence-input" id="custom-sentence-input" value="hello how are you" placeholder="Type a sentence (e.g., hello how are you)" />
+          <button class="action-btn btn-primary" style="flex: 0 0 auto;" onclick="loadGuidedSentence()">Load</button>
+        </div>
+
+        <div class="word-tokens" id="guided-word-tokens"></div>
+
+        <div class="target-banner" id="l4-target-banner">
+          <div class="target-header">
+            <span class="target-tag" id="l4-target-status">WORD 1 OF 4</span>
+            <span class="target-word" id="l4-target-word">HELLO</span>
+          </div>
+
+          <div class="visual-stage">
+            <div class="ref-media-box">
+              <img id="l4-ref-img" src="" alt="Reference Sign" style="display: none;" />
+              <canvas id="l4-ref-canvas" width="220" height="220" style="display: none;"></canvas>
+            </div>
+            <div>
+              <div class="guide-title" id="l4-guide-title">Sign Guide</div>
+              <div class="guide-text" id="l4-guide-text"></div>
+              <div class="spell-letters" id="l4-spell-letters"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="action-btn btn-warn" onclick="repracticeGuidedWord()">↻ Re-practice Word</button>
+          <button class="action-btn btn-primary" onclick="nextGuidedWord()">Next Word →</button>
+        </div>
+        <button class="action-btn btn-speak" onclick="speakGuidedSentence()">Speak Full Sentence</button>
+      </div>
+
+      <!-- Mode B: Original Free-Form Sentence Builder -->
+      <div id="l4-free-view" style="display: none;">
+        <div style="font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 8px;">ACTIVE MODEL INPUT</div>
+        <div class="sub-modes">
+          <button class="sub-btn active" id="sub-greetings" onclick="setSubMode('greetings')">Greetings</button>
+          <button class="sub-btn" id="sub-words" onclick="setSubMode('words')">Basic Words</button>
+          <button class="sub-btn" id="sub-alpha_num" onclick="setSubMode('alpha_num')">A–Z & 0–9</button>
+        </div>
+
+        <div style="font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px;">FORMED SENTENCE</div>
+        <div class="sentence-box" id="sentence"></div>
+
+        <button class="action-btn btn-speak" onclick="doAction('speak')">Speak Sentence</button>
+        <div class="btn-row">
+          <button class="action-btn btn-secondary" onclick="doAction('space')">Space</button>
+          <button class="action-btn btn-secondary" onclick="doAction('backspace')">Backspace</button>
+          <button class="action-btn btn-danger" onclick="doAction('clear')">Clear</button>
+        </div>
+
+        <div class="visual-stage" style="grid-template-columns: 1fr; margin-top: 10px;">
+          <div>
+            <div class="guide-title">Vocabulary Available in Active Mode</div>
+            <div class="guide-text" id="sub-vocab-hint">
+              <strong>Greetings:</strong> fine, hello, no, please, thankyou, yes
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRICULUM = {
+      1: {
+        mode: "alpha_num",
+        items: [
+          { label: "A", guide: "Closed fist with thumb resting upright against the side of your index finger." },
+          { label: "B", guide: "All 4 fingers straight up together, palm forward, thumb folded across palm." },
+          { label: "C", guide: "Curve fingers and thumb into a 'C' shape facing sideways." },
+          { label: "D", guide: "Index finger straight up; middle, ring, and pinky tips touch your thumb." },
+          { label: "E", guide: "Curl all 4 fingertips down onto your tucked thumb." },
+          { label: "F", guide: "Index tip and thumb tip touch in a circle; middle, ring, and pinky spread up." },
+          { label: "G", guide: "Point index finger and thumb horizontally sideways (parallel)." },
+          { label: "H", guide: "Extend index and middle fingers together horizontally sideways." },
+          { label: "I", guide: "Closed fist with only your pinky finger pointing straight up." },
+          { label: "J", guide: "Pinky extended up, scooping downward in a 'J' curve." },
+          { label: "K", guide: "Index finger straight up, middle angled forward, thumb tip between them." },
+          { label: "L", guide: "Index finger up and thumb out to the side forming an 'L'." },
+          { label: "M", guide: "Thumb tucked under index, middle, and ring fingers." },
+          { label: "N", guide: "Thumb tucked under index and middle fingers only." },
+          { label: "O", guide: "Curve all fingertips down to meet your thumb tip in an 'O' ring." },
+          { label: "P", guide: "'K' handshape tilted downward so middle finger points toward the floor." },
+          { label: "Q", guide: "'G' handshape pointed straight downward toward the floor." },
+          { label: "R", guide: "Cross your middle finger over the back of your index finger." },
+          { label: "S", guide: "Tight fist with thumb wrapped horizontally across front of curled fingers." },
+          { label: "T", guide: "Fist with thumb tip poked upward between index and middle fingers." },
+          { label: "U", guide: "Index and middle fingers straight up pressed tightly together." },
+          { label: "V", guide: "Index and middle fingers straight up spread apart in a 'V'." },
+          { label: "W", guide: "Index, middle, and ring fingers straight up spread apart." },
+          { label: "X", guide: "Index finger raised and bent at the middle joint into a hook." },
+          { label: "Y", guide: "Thumb and pinky extended outward ('hang loose'), middle 3 folded." },
+          { label: "Z", guide: "Point index finger forward and trace a 'Z' in the air." },
+          { label: "0", guide: "Curve all fingers and thumb together into a narrow '0' oval." },
+          { label: "1", guide: "Point only your index finger straight up." },
+          { label: "2", guide: "Extend index and middle fingers straight up in a 'V'." },
+          { label: "3", guide: "Extend thumb, index, and middle fingers outward." },
+          { label: "4", guide: "Hold 4 fingers straight up spread slightly, thumb tucked across palm." },
+          { label: "5", guide: "Hold all 5 fingers wide open facing forward." },
+          { label: "6", guide: "Touch pinky tip to thumb tip; keep index, middle, and ring up." },
+          { label: "7", guide: "Touch ring fingertip to thumb tip; keep index, middle, and pinky up." },
+          { label: "8", guide: "Touch middle fingertip to thumb tip; keep index, ring, and pinky up." },
+          { label: "9", guide: "Touch index fingertip to thumb tip; keep middle, ring, and pinky up." }
+        ]
+      },
+      2: {
+        mode: "words",
+        items: [
+          { label: "bad", guide: "Fingertips touch chin, then flip hand downward so palm faces down." },
+          { label: "book", guide: "Press flat palms together, then open outward like opening a book." },
+          { label: "drink", guide: "Curve hand like holding a cup and tilt it up toward your mouth." },
+          { label: "go", guide: "Point both index fingers forward and arc them away from your body." },
+          { label: "happy", guide: "Brush flat hand upward twice against your upper chest." },
+          { label: "home", guide: "Pinched fingertips tap near your mouth, then move to tap near your ear." },
+          { label: "hot", guide: "Clawed hand in front of mouth twists outward away from face." },
+          { label: "night", guide: "Arc bent dominant hand downward over your flat horizontal forearm." },
+          { label: "sad", guide: "Hold open hands in front of your face and slide them slightly downward." },
+          { label: "time", guide: "Tap the wrist of your non-dominant hand twice with curved index finger." },
+          { label: "water", guide: "Form a 'W' (3 fingers up) and tap index finger against your chin twice." }
+        ]
+      },
+      3: {
+        mode: "greetings",
+        items: [
+          { label: "hello", guide: "Open hand at forehead (salute position), moving outward." },
+          { label: "thankyou", guide: "Flat fingertips touch chin/lips, then move forward and down." },
+          { label: "please", guide: "Flat palm pressed against center of chest, rubbing in a circle." },
+          { label: "sorry", guide: "'S' fist pressed against center of chest, rubbing in a circle." },
+          { label: "yes", guide: "'S' fist nodding up and down at the wrist like a nodding head." },
+          { label: "no", guide: "Tap index and middle fingertips down onto your thumb tip twice." }
+        ]
+      }
+    };
+
+    // Lookup maps for Level 4 Guided Sentence routing
+    const GUIDE_LOOKUP = {};
+    const GREETING_SET = new Set(CURRICULUM[3].items.map(i => i.label));
+    const WORD_SET = new Set(CURRICULUM[2].items.map(i => i.label));
+    [1, 2, 3].forEach(lvl => {
+      CURRICULUM[lvl].items.forEach(it => { GUIDE_LOOKUP[it.label.toLowerCase()] = it.guide; });
+    });
+
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],
+      [0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],
+      [9,13],[13,14],[14,15],[15,16],
+      [13,17],[17,18],[18,19],[19,20],[0,17]
+    ];
+
+    let signAnimations = {};
+    fetch("/static/sign_animations.json")
+      .then(r => r.json())
+      .then(data => { signAnimations = data; })
+      .catch(() => {});
+
+    let currentLevel = 1;
+    let currentIndex = 0;
+    let isDetectionPaused = false;
+    let animFrameIdx = 0;
+    let slowMo = false;
+    let lastAnimTime = 0;
+    const completed = { 1: new Set(), 2: new Set(), 3: new Set() };
+
+    // Level 4 Guided Sentence State
+    let l4SubView = "guided"; // "guided" | "free"
+    let guidedWords = [];     // [{ text, type: "greetings"|"words"|"spell", letters: [], letterIdx: 0, done: false }]
+    let guidedWordIdx = 0;
+
+    function toggleSpeed() {
+      slowMo = !slowMo;
+      document.getElementById("slowmo-btn").textContent = slowMo ? "0.5x" : "1.0x";
+    }
+
+    function drawHand(ctx, pts, color, w, h) {
+      if (!pts || pts.length < 21) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      HAND_CONNECTIONS.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[a][0] * w, pts[a][1] * h);
+        ctx.lineTo(pts[b][0] * w, pts[b][1] * h);
+        ctx.stroke();
+      });
+      ctx.fillStyle = "#1e293b";
+      pts.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x * w, y * h, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function renderSkeletonFrame(canvasId, signLabel, frameIdx) {
+      const frames = signAnimations[signLabel];
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, w, h);
+
+      if (!frames || !frames.length) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "12px sans-serif";
+        ctx.fillText("Motion demo ready", 42, 110);
+        return;
+      }
+
+      const f = frames[frameIdx % frames.length];
+      ctx.strokeStyle = "#cbd5e1";
+      if (f.pose && f.pose["0"]) {
+        const [nx, ny] = f.pose["0"];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(nx * w, (ny - 0.02) * h, 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        ctx.arc(nx * w, (ny + 0.06) * h, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (f.pose && f.pose["11"] && f.pose["12"]) {
+        const [lx, ly] = f.pose["11"];
+        const [rx, ry] = f.pose["12"];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(lx * w, ly * h);
+        ctx.lineTo(rx * w, ry * h);
+        ctx.stroke();
+      }
+
+      drawHand(ctx, f.lh, "#0284c7", w, h);
+      drawHand(ctx, f.rh, "#16a34a", w, h);
+    }
+
+    function animationLoop(ts) {
+      requestAnimationFrame(animationLoop);
+      const interval = slowMo ? 110 : 55;
+      if (ts - lastAnimTime < interval) return;
+      lastAnimTime = ts;
+      animFrameIdx++;
+
+      if (currentLevel === 2 || currentLevel === 3) {
+        const label = CURRICULUM[currentLevel].items[currentIndex].label;
+        renderSkeletonFrame("ref-canvas", label, animFrameIdx);
+      } else if (currentLevel === 4 && l4SubView === "guided" && guidedWords.length > 0) {
+        const gw = guidedWords[guidedWordIdx];
+        if (gw && (gw.type === "greetings" || gw.type === "words")) {
+          renderSkeletonFrame("l4-ref-canvas", gw.text, animFrameIdx);
+        }
+      }
+    }
+    requestAnimationFrame(animationLoop);
+
+    function playSuccessTone() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    async function backendSetMode(mode) {
+      isDetectionPaused = false;
+      await fetch("/set_mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode })
+      });
+    }
+
+    async function backendSetPaused(paused) {
+      isDetectionPaused = paused;
+      await fetch("/set_paused", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paused })
+      });
+    }
+
+    async function selectLevel(lvl) {
+      currentLevel = lvl;
+      currentIndex = 0;
+      animFrameIdx = 0;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + lvl).classList.add("active");
+
+      if (lvl === 4) {
+        document.getElementById("practice-panel").style.display = "none";
+        document.getElementById("sentence-panel").style.display = "block";
+        switchL4Mode(l4SubView);
+      } else {
+        document.getElementById("sentence-panel").style.display = "none";
+        document.getElementById("practice-panel").style.display = "block";
+        await backendSetMode(CURRICULUM[lvl].mode);
+        renderPractice();
+      }
+    }
+
+    function renderPractice() {
+      const list = CURRICULUM[currentLevel].items;
+      const item = list[currentIndex];
+      const banner = document.getElementById("target-banner");
+
+      if (isDetectionPaused) {
+        banner.classList.add("matched");
+        document.getElementById("target-status").textContent = "✓ MATCHED — DETECTION PAUSED (CLICK RE-PRACTICE OR NEXT)";
+      } else {
+        banner.classList.remove("matched");
+        document.getElementById("target-status").textContent = `LEVEL ${currentLevel} • SIGN ${currentIndex + 1} OF ${list.length}`;
+      }
+
+      document.getElementById("target-word").textContent = item.label.toUpperCase();
+      document.getElementById("guide-text").textContent = item.guide;
+
+      const refImg = document.getElementById("ref-img");
+      const refCanvas = document.getElementById("ref-canvas");
+      const slowBtn = document.getElementById("slowmo-btn");
+
+      if (currentLevel === 1) {
+        refImg.style.display = "block";
+        refCanvas.style.display = "none";
+        slowBtn.style.display = "none";
+        refImg.src = `/static/alpha_refs/${item.label.toUpperCase()}.jpg`;
+        document.getElementById("visual-badge").textContent = "Reference Photo";
+      } else {
+        refImg.style.display = "none";
+        refCanvas.style.display = "block";
+        slowBtn.style.display = "block";
+        animFrameIdx = 0;
+        document.getElementById("visual-badge").textContent = "Motion Demo";
+      }
+
+      const grid = document.getElementById("chip-grid");
+      grid.innerHTML = "";
+      list.forEach((entry, idx) => {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        if (idx === currentIndex) chip.classList.add("current");
+        if (completed[currentLevel].has(entry.label)) chip.classList.add("done");
+        chip.textContent = completed[currentLevel].has(entry.label) ? `✓ ${entry.label}` : entry.label;
+        chip.onclick = async () => {
+          currentIndex = idx;
+          await backendSetPaused(false);
+          renderPractice();
+        };
+        grid.appendChild(chip);
+      });
+
+      document.getElementById("level-progress").textContent = `${completed[currentLevel].size} / ${list.length} Completed`;
+      const totalDone = completed[1].size + completed[2].size + completed[3].size;
+      document.getElementById("mastery-summary").textContent = `Mastered: ${totalDone} / 53 signs`;
+    }
+
+    async function repracticeCurrent() {
+      const item = CURRICULUM[currentLevel].items[currentIndex];
+      completed[currentLevel].delete(item.label);
+      await backendSetPaused(false);
+      renderPractice();
+    }
+
+    async function nextItem() {
+      const list = CURRICULUM[currentLevel].items;
+      currentIndex = (currentIndex + 1) % list.length;
+      await backendSetPaused(false);
+      renderPractice();
+    }
+
+    async function prevItem() {
+      const list = CURRICULUM[currentLevel].items;
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      await backendSetPaused(false);
+      renderPractice();
+    }
+
+    // ================= LEVEL 4 LOGIC =================
+    async function switchL4Mode(view) {
+      l4SubView = view;
+      document.getElementById("l4-tab-guided").classList.toggle("active", view === "guided");
+      document.getElementById("l4-tab-free").classList.toggle("active", view === "free");
+      document.getElementById("l4-guided-view").style.display = view === "guided" ? "block" : "none";
+      document.getElementById("l4-free-view").style.display = view === "free" ? "block" : "none";
+
+      if (view === "guided") {
+        if (guidedWords.length === 0) {
+          await loadGuidedSentence();
+        } else {
+          await activateGuidedWord(guidedWordIdx);
+        }
+      } else {
+        await setSubMode("greetings");
+      }
+    }
+
+    async function loadGuidedSentence() {
+      const raw = document.getElementById("custom-sentence-input").value.trim().toLowerCase();
+      const tokens = raw.replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) return;
+
+      guidedWords = tokens.map(word => {
+        if (GREETING_SET.has(word)) {
+          return { text: word, type: "greetings", letters: [], letterIdx: 0, done: false };
+        }
+        if (WORD_SET.has(word)) {
+          return { text: word, type: "words", letters: [], letterIdx: 0, done: false };
+        }
+        // Any other word (e.g., "how", "are", "you") is practiced letter-by-letter via A-Z model
+        return {
+          text: word,
+          type: "spell",
+          letters: word.toUpperCase().split(""),
+          letterIdx: 0,
+          done: false
+        };
+      });
+
+      guidedWordIdx = 0;
+      await activateGuidedWord(0);
+    }
+
+    async function activateGuidedWord(idx) {
+      guidedWordIdx = idx;
+      const gw = guidedWords[idx];
+      if (!gw) return;
+
+      const targetMode = gw.type === "spell" ? "alpha_num" : gw.type;
+      await backendSetMode(targetMode);
+      renderGuidedSentence();
+    }
+
+    function renderGuidedSentence() {
+      const tokensWrap = document.getElementById("guided-word-tokens");
+      tokensWrap.innerHTML = "";
+      guidedWords.forEach((w, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "word-token";
+        if (idx === guidedWordIdx) btn.classList.add("active");
+        if (w.done) btn.classList.add("done");
+        btn.textContent = w.done ? `✓ ${w.text}` : w.text;
+        btn.onclick = () => activateGuidedWord(idx);
+        tokensWrap.appendChild(btn);
+      });
+
+      const gw = guidedWords[guidedWordIdx];
+      const banner = document.getElementById("l4-target-banner");
+      const imgEl = document.getElementById("l4-ref-img");
+      const canvasEl = document.getElementById("l4-ref-canvas");
+      const spellWrap = document.getElementById("l4-spell-letters");
+      spellWrap.innerHTML = "";
+
+      if (isDetectionPaused && gw.done) {
+        banner.classList.add("matched");
+        document.getElementById("l4-target-status").textContent = `✓ WORD "${gw.text.toUpperCase()}" MATCHED — PAUSED`;
+      } else {
+        banner.classList.remove("matched");
+        const modeLabel = gw.type === "spell" ? "FINGERSPELL WORD" : `${gw.type.toUpperCase()} SIGN`;
+        document.getElementById("l4-target-status").textContent = `WORD ${guidedWordIdx + 1} OF ${guidedWords.length} • ${modeLabel}`;
+      }
+
+      document.getElementById("l4-target-word").textContent = gw.text.toUpperCase();
+
+      if (gw.type === "spell") {
+        const activeChar = gw.letters[Math.min(gw.letterIdx, gw.letters.length - 1)];
+        imgEl.style.display = "block";
+        canvasEl.style.display = "none";
+        imgEl.src = `/static/alpha_refs/${activeChar}.jpg`;
+        document.getElementById("l4-guide-title").textContent = `Spell Letter "${activeChar}"`;
+        document.getElementById("l4-guide-text").textContent = GUIDE_LOOKUP[activeChar.toLowerCase()] || `Form the handshape for '${activeChar}'.`;
+
+        gw.letters.forEach((ch, lIdx) => {
+          const pill = document.createElement("span");
+          pill.className = "spell-pill";
+          if (gw.done || lIdx < gw.letterIdx) pill.classList.add("done");
+          else if (lIdx === gw.letterIdx) pill.classList.add("active");
+          pill.textContent = ch;
+          spellWrap.appendChild(pill);
+        });
+      } else {
+        imgEl.style.display = "none";
+        canvasEl.style.display = "block";
+        animFrameIdx = 0;
+        document.getElementById("l4-guide-title").textContent = "Motion Demo";
+        document.getElementById("l4-guide-text").textContent = GUIDE_LOOKUP[gw.text] || "";
+      }
+    }
+
+    async function repracticeGuidedWord() {
+      const gw = guidedWords[guidedWordIdx];
+      if (!gw) return;
+      gw.done = false;
+      gw.letterIdx = 0;
+      await backendSetPaused(false);
+      renderGuidedSentence();
+    }
+
+    async function nextGuidedWord() {
+      if (guidedWords.length === 0) return;
+      const nextIdx = (guidedWordIdx + 1) % guidedWords.length;
+      await activateGuidedWord(nextIdx);
+    }
+
+    async function speakGuidedSentence() {
+      const text = guidedWords.map(w => w.text).join(" ");
+      await fetch("/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "speak", text })
+      });
+    }
+
+    // Free-form mode helpers
+    const subHints = {
+      greetings: "<strong>Greetings:</strong> fine, hello, no, please, thankyou, yes",
+      words: "<strong>Basic Words:</strong> bad, book, drink, go, happy, home, hot, night, sad, time, water",
+      alpha_num: "<strong>Alphabets & Numbers:</strong> 0–9, A–Z, space, del"
+    };
+
+    async function setSubMode(mode) {
+      await backendSetMode(mode);
+      document.querySelectorAll("#l4-free-view .sub-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("sub-" + mode).classList.add("active");
+      document.getElementById("sub-vocab-hint").innerHTML = subHints[mode];
+    }
+
+    async function doAction(action) {
+      await fetch("/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action })
+      });
+    }
+
+    // ================= POLLING LOOP =================
+    setInterval(async () => {
+      try {
+        const res = await fetch("/status");
+        const data = await res.json();
+
+        const predPill = document.getElementById("pred-pill");
+        const bufPill = document.getElementById("buf-pill");
+
+        if (data.paused || isDetectionPaused) {
+          predPill.classList.add("paused");
+          bufPill.classList.add("paused");
+          document.getElementById("buf-text").textContent = "Paused (Matched)";
+          document.getElementById("buf-bar").style.width = "100%";
+          return;
+        } else {
+          predPill.classList.remove("paused");
+          bufPill.classList.remove("paused");
+        }
+
+        document.getElementById("live-pred").textContent = data.live_prediction;
+        document.getElementById("live-conf").textContent = `Confidence: ${data.confidence}%`;
+        document.getElementById("buf-bar").style.width = data.buffer_fill + "%";
+        document.getElementById("buf-text").textContent = data.buffer_fill === 100 ? "Active" : `Buffering ${data.buffer_fill}%`;
+
+        const detected = (data.live_prediction || "").toLowerCase();
+
+        if (currentLevel === 4) {
+          if (l4SubView === "free") {
+            document.getElementById("sentence").textContent = data.sentence;
+          } else if (guidedWords.length > 0) {
+            const gw = guidedWords[guidedWordIdx];
+            if (!gw.done && data.confidence >= 65) {
+              if (gw.type === "spell") {
+                const expectedChar = gw.letters[gw.letterIdx].toLowerCase();
+                if (detected === expectedChar) {
+                  gw.letterIdx++;
+                  playSuccessTone();
+                  if (gw.letterIdx >= gw.letters.length) {
+                    gw.done = true;
+                    await backendSetPaused(true);
+                  }
+                  renderGuidedSentence();
+                }
+              } else if (detected === gw.text.toLowerCase()) {
+                gw.done = true;
+                playSuccessTone();
+                await backendSetPaused(true);
+                renderGuidedSentence();
+              }
+            }
+          }
+        } else {
+          const targetItem = CURRICULUM[currentLevel].items[currentIndex];
+          if (detected === targetItem.label.toLowerCase() && data.confidence >= 65) {
+            completed[currentLevel].add(targetItem.label);
+            playSuccessTone();
+            await backendSetPaused(true);
+            renderPractice();
+          }
+        }
+      } catch (e) {}
+    }, 200);
+
+    selectLevel(1);
+  </script>
+</body>
+</html>
