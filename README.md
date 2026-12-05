@@ -1,6 +1,6 @@
 # Mini_Project-SignLearnAI
 
-##Dataset link
+## Dataset link
 ### for alphabets
 https://www.kaggle.com/datasets/grassknoted/asl-alphabet
 ### for words
